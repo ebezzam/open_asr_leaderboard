@@ -229,9 +229,12 @@ def main(args):
 
     if LANGUAGE in OIWER_LANGUAGES:
         # Lattice-based, orthography-aware scoring (voi_oiwer applies its own
-        # normalization internally).
+        # normalization internally, including lowercasing of hypothesis and
+        # reference). We also lowercase the prediction explicitly so it is clear
+        # that casing of Latin-script words does not affect the score. The saved
+        # manifest keeps the raw prediction.
         manifest = [
-            {"text": ref, "pred_text": pred}
+            {"text": ref, "pred_text": pred.lower()}
             for ref, pred in zip(all_results["references"], all_results["predictions"])
         ]
         wer, _ins, _del, _sub = score_oiwer(manifest, OIWER_LANGUAGES[LANGUAGE])
